@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestSmart - Gestão de Ativos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-body: #f0f2f5;
+            --bg-card: #ffffff;
+            --primary-color: #0056b3; /* Azul Profissional */
+            --accent-color: #00a8e8;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #004e92, #000428);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 { margin: 0; font-weight: 600; font-size: 2rem; }
+        header p { opacity: 0.8; margin-top: 5px; font-weight: 300; }
+
+        /* Layout Grid */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 2fr; /* Coluna da esquerda menor, direita maior */
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border: 1px solid #e1e4e8;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Inputs e Forms */
+        label { display: block; margin-bottom: 5px; color: var(--text-light); font-size: 0.9rem; font-weight: 600; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        /* Botões */
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.98); }
+        button:hover { opacity: 0.9; }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-info { background-color: var(--accent-color); color: white; }
+        .btn-action { width: auto; padding: 8px 12px; font-size: 0.9rem; margin-right: 5px; }
+        .btn-edit { background-color: var(--warning); color: #333; }
+        .btn-delete { background-color: var(--danger); color: white; }
+
+        /* Área de Resultado da Cotação */
+        #cotacao-result {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            border: 1px dashed #ced4da;
+        }
+
+        .price-up { color: var(--success); font-size: 1.2rem; }
+        
+        /* Tabela */
+        .table-container { overflow-x: auto; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background-color: #f1f3f5;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            color: var(--text-light);
+        }
+
+        tr:hover { background-color: #f8f9fa; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(2px); }
+        .modal-content { background-color: #fff; margin: 10% auto; padding: 30px; border-radius: var(--border-radius); width: 90%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); animation: slideDown 0.3s ease; }
+        .close { float: right; font-size: 28px; font-weight: bold; cursor: pointer; color: #aaa; }
+        .close:hover { color: #000; }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .main-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>InvestSmart</h1>
+        <p>Sistema Integrado de Gestão de Ativos Financeiros</p>
+    </header>
+
+    <div class="main-container">
+        
+        <div class="left-column">
+            <section class="card">
+                <h2>Consultar Mercado</h2>
+                <p style="font-size: 0.9rem; margin-bottom: 15px; color: #666;">Consulte o preço em tempo real antes de operar.</p>
+                
+                <label for="search-ticker">Ticker da Ação</label>
+                <input type="text" id="search-ticker" placeholder="Ex: VALE3" style="text-transform: uppercase;">
+                
+                <button class="btn-info" onclick="buscarCotacaoAtual()">Consultar Preço</button>
+                
+                <div id="cotacao-result">
+                    O resultado aparecerá aqui...
+                </div>
+            </section>
+        </div>
+
+        <div class="right-column">
+            
+            <section class="card">
+                <h2>Registrar Nova Operação</h2>
+                <form id="form-adicionar">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label>Ticker</label>
+                            <input type="text" id="new-ticker" placeholder="Ex: PETR4" required style="text-transform: uppercase;">
+                        </div>
+                        <div>
+                            <label>Tipo</label>
+                            <select id="new-tipo">
+                                <option value="Compra">Compra</option>
+                                <option value="Venda">Venda</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <label>Quantidade</label>
+                            <input type="number" id="new-qtd" placeholder="Qtd" required min="1">
+                        </div>
+                        <div>
+                            <label>Preço Unitário (R$)</label>
+                            <input type="number" step="0.01" id="new-valor" placeholder="0.00" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="margin-top: 10px;">Salvar na Carteira</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2>Minha Carteira</h2>
+                <div class="table-container">
+                    <table id="tabela-operacoes">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Ativo</th>
+                                <th>Operação</th>
+                                <th>Qtd</th>
+                                <th>Preço</th>
+                                <th>Total</th>
+                                <th style="text-align: center;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="modal-edicao" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal()">&times;</span>
+            <h2> Editar Operação</h2>
+            <p style="margin-bottom: 20px; color: #666; font-size: 0.9rem;">Atualize os dados da operação abaixo.</p>
+            
+            <input type="hidden" id="edit-id">
+            
+            <label>Ticker</label>
+            <input type="text" id="edit-ticker" style="text-transform: uppercase;">
+            
+            <label>Tipo de Operação</label>
+            <select id="edit-tipo">
+                <option value="Compra">Compra</option>
+                <option value="Venda">Venda</option>
+            </select>
+
+            <label>Quantidade</label>
+            <input type="number" id="edit-qtd">
+            
+            <label>Preço Unitário (R$)</label>
+            <input type="number" step="0.01" id="edit-valor">
+            
+            <button onclick="salvarEdicao()" class="btn-primary" style="margin-top: 15px;">Salvar Alterações</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:5000';
+
+        // --- Rota GET (Listar) ---
+        async function carregarOperacoes() {
+            try {
+                const response = await fetch(`${API_URL}/operacoes`);
+                if (!response.ok) throw new Error("Erro na API");
+                const data = await response.json();
+                
+                const tabela = document.getElementById('tabela-operacoes').getElementsByTagName('tbody')[0];
+                tabela.innerHTML = ''; 
+
+                data.operacoes.forEach(op => {
+                    let total = (op.quantidade * op.valor).toFixed(2);
+                    let row = tabela.insertRow();
+                    
+                    // Estilo condicional para Compra/Venda
+                    let tipoColor = op.tp_operacao === 'Compra' ? '#28a745' : '#dc3545';
+
+                    row.innerHTML = `
+                        <td>#${op.id}</td>
+                        <td style="font-weight: bold;">${op.sigla_acao}</td>
+                        <td style="color: ${tipoColor}; font-weight: 600;">${op.tp_operacao}</td>
+                        <td>${op.quantidade}</td>
+                        <td>R$ ${op.valor.toFixed(2)}</td>
+                        <td style="color: #666;">R$ ${total}</td>
+                        <td style="text-align: center;">
+                            <button class="btn-action btn-edit" onclick="abrirEdicao(${op.id}, '${op.sigla_acao}', '${op.tp_operacao}', ${op.quantidade}, ${op.valor})">Editar</button>
+                            <button class="btn-action btn-delete" onclick="deletarOperacao(${op.id})">Excluir</button>
+                        </td>
+                    `;
+                });
+            } catch (error) {
+                console.error('Erro ao listar:', error);
+            }
+        }
+
+        // --- Rota POST (Adicionar) ---
+        document.getElementById('form-adicionar').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            // Pega valores
+            const ticker = document.getElementById('new-ticker').value.toUpperCase();
+            const tipo = document.getElementById('new-tipo').value;
+            const qtd = document.getElementById('new-qtd').value;
+            const valor = document.getElementById('new-valor').value;
+
+            // FormData para o Backend Flask aceitar
+            const formData = new FormData();
+            formData.append('sigla_acao', ticker);
+            formData.append('tp_operacao', tipo);
+            formData.append('quantidade', qtd);
+            formData.append('valor', valor);
+
+            try {
+                const response = await fetch(`${API_URL}/operacao`, {
+                    method: 'POST',
+                    body: formData 
+                });
+
+                if (response.ok) {
+                    carregarOperacoes(); 
+                    document.getElementById('form-adicionar').reset();
+                } else {
+                    const erro = await response.json();
+                    alert('Erro: ' + (erro.message || 'Desconhecido'));
+                }
+            } catch (error) {
+                alert('Erro de conexão: ' + error.message);
+            }
+        });
+
+        // --- Rota DELETE ---
+        async function deletarOperacao(id) {
+            if (confirm('Confirma a exclusão do registro #' + id + '?')) {
+                try {
+                    const response = await fetch(`${API_URL}/operacao?id=${id}`, { method: 'DELETE' });
+                    if (response.ok) carregarOperacoes();
+                } catch (error) { alert('Erro ao deletar.'); }
+            }
+        }
+
+        // --- Rota PUT (Atualizar) ---
+        async function salvarEdicao() {
+            const id = document.getElementById('edit-id').value;
+            const ticker = document.getElementById('edit-ticker').value.toUpperCase();
+            const tipo = document.getElementById('edit-tipo').value;
+            const qtd = document.getElementById('edit-qtd').value;
+            const valor = document.getElementById('edit-valor').value;
+
+            const formData = new FormData();
+            formData.append('sigla_acao', ticker);
+            formData.append('tp_operacao', tipo);
+            formData.append('quantidade', qtd);
+            formData.append('valor', valor);
+
+            try {
+                const response = await fetch(`${API_URL}/operacao?id=${id}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    fecharModal();
+                    carregarOperacoes();
+                } else {
+                    alert('Erro ao atualizar.');
+                }
+            } catch (error) { alert('Erro de conexão.'); }
+        }
+
+        // --- API EXTERNA (Separada) ---
+        async function buscarCotacaoAtual() {
+            // Agora pegamos o valor do input ESPECÍFICO da busca, não do formulário de cadastro
+            const ticker = document.getElementById('search-ticker').value; 
+            const resultDiv = document.getElementById('cotacao-result');
+            
+            if (!ticker) { 
+                resultDiv.innerHTML = '<span style="color: red">Digite um ticker!</span>'; 
+                return; 
+            }
+            
+            resultDiv.innerHTML = 'Consultando Brapi.dev...';
+
+            try {
+                const response = await fetch(`${API_URL}/cotacao?ticker=${ticker}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div>
+                            <span style="display:block; font-size:0.8rem; color:#666;">${data.longName || ticker.toUpperCase()}</span>
+                            <span class="price-up">R$ ${data.preco_atual}</span>
+                            <span style="font-size: 0.8rem">(${data.moeda})</span>
+                            <br>
+                            <img src="${data.logourl}" style="height: 30px; margin-top:5px;" onerror="this.style.display='none'">
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<span style="color: orange">Ativo não encontrado.</span>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<span style="color: red">Erro de conexão.</span>';
+            }
+        }
+
+        // Modal Helpers
+        function abrirEdicao(id, ticker, tipo, qtd, valor) {
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-ticker').value = ticker;
+            document.getElementById('edit-tipo').value = tipo;
+            document.getElementById('edit-qtd').value = qtd;
+            document.getElementById('edit-valor').value = valor;
+            document.getElementById('modal-edicao').style.display = 'block';
+        }
+        function fecharModal() { document.getElementById('modal-edicao').style.display = 'none'; }
+        
+        // Iniciar
+        carregarOperacoes();
+    </script>
+</body>
+</html>
